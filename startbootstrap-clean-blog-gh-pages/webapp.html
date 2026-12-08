@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#123c35" />
+        <title>Wreaths &amp; Skis | Holiday Tic-Tac-Toe</title>
+        <style>
+            :root {
+                color-scheme: light;
+                --pine: #123c35;
+                --pine-light: #245c4b;
+                --berry: #ad3444;
+                --gold: #d7ad58;
+                --cream: #fffaf0;
+                --ink: #263b34;
+                --muted: #62746a;
+                --shadow: 0 18px 50px rgba(18, 60, 53, 0.14);
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                min-height: 100vh;
+                margin: 0;
+                padding: 32px 18px;
+                color: var(--ink);
+                background:
+                    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px),
+                    radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.8) 0 2px, transparent 3px),
+                    linear-gradient(145deg, #eff7f0, #e1eee5 55%, #f8f0df);
+                background-size: 120px 120px, 170px 170px, auto;
+                font-family: Georgia, "Times New Roman", serif;
+            }
+
+            button {
+                font: inherit;
+            }
+
+            .game {
+                width: min(100%, 560px);
+                margin: 0 auto;
+                padding: clamp(22px, 5vw, 42px);
+                background: rgba(255, 250, 240, 0.94);
+                border: 1px solid rgba(215, 173, 88, 0.48);
+                border-radius: 24px;
+                box-shadow: var(--shadow);
+            }
+
+            .back-link {
+                display: inline-flex;
+                align-items: center;
+                margin-bottom: 22px;
+                min-height: 44px;
+                padding: 10px 16px;
+                color: #fff;
+                background: var(--pine);
+                border-radius: 999px;
+                font: 700 0.9rem/1.4 Arial, Helvetica, sans-serif;
+                text-decoration: none;
+            }
+
+            .back-link:hover {
+                background: var(--pine-light);
+            }
+
+            .heading {
+                text-align: center;
+            }
+
+            .eyebrow {
+                margin: 0 0 8px;
+                color: var(--berry);
+                font: 700 0.76rem/1.4 Arial, Helvetica, sans-serif;
+                letter-spacing: 0.17em;
+                text-transform: uppercase;
+            }
+
+            h1 {
+                margin: 0;
+                color: var(--pine);
+                font-size: clamp(2.2rem, 8vw, 3.4rem);
+                line-height: 1.05;
+            }
+
+            .intro {
+                max-width: 390px;
+                margin: 12px auto 0;
+                color: var(--muted);
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+
+            .scoreboard {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                margin: 28px 0 18px;
+            }
+
+            .score {
+                padding: 11px 6px;
+                background: #f5f0e4;
+                border: 1px solid #e8dfcc;
+                border-radius: 12px;
+                text-align: center;
+            }
+
+            .score span {
+                display: block;
+                color: var(--muted);
+                font: 700 0.69rem/1.3 Arial, Helvetica, sans-serif;
+                letter-spacing: 0.07em;
+                text-transform: uppercase;
+            }
+
+            .score strong {
+                display: block;
+                margin-top: 3px;
+                color: var(--pine);
+                font: 700 1.45rem/1.1 Arial, Helvetica, sans-serif;
+            }
+
+            .turn-message {
+                min-height: 28px;
+                margin: 0 0 12px;
+                color: var(--pine);
+                font: 700 1rem/1.5 Arial, Helvetica, sans-serif;
+                text-align: center;
+            }
+
+            .board {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 10px;
+                width: min(100%, 390px);
+                margin: 0 auto;
+                padding: 10px;
+                background: var(--pine);
+                border: 2px solid var(--pine);
+                border-radius: 18px;
+                box-shadow: 0 9px 0 #0b2b26;
+            }
+
+            .cell {
+                display: grid;
+                aspect-ratio: 1;
+                place-items: center;
+                min-width: 0;
+                padding: 12px;
+                background: var(--cream);
+                border: 0;
+                border-radius: 11px;
+                cursor: pointer;
+                transition: background-color 140ms ease, transform 140ms ease;
+            }
+
+            .cell:hover:not(:disabled) {
+                background: #fff;
+                transform: translateY(-2px);
+            }
+
+            .cell:focus-visible,
+            .action:focus-visible,
+            .back-link:focus-visible {
+                outline: 3px solid var(--gold);
+                outline-offset: 3px;
+            }
+
+            .cell:disabled {
+                cursor: default;
+            }
+
+            .cell.winner {
+                background: #f9e9b9;
+                box-shadow: inset 0 0 0 3px var(--gold);
+            }
+
+            .mark {
+                display: block;
+                width: 100%;
+                max-width: 88px;
+                height: 100%;
+                max-height: 88px;
+            }
+
+            .controls {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 26px;
+            }
+
+            .action {
+                min-height: 44px;
+                padding: 10px 17px;
+                border: 2px solid var(--pine);
+                border-radius: 999px;
+                cursor: pointer;
+                font: 700 0.9rem/1.2 Arial, Helvetica, sans-serif;
+                transition: background-color 140ms ease, color 140ms ease;
+            }
+
+            .action-primary {
+                color: #fff;
+                background: var(--pine);
+            }
+
+            .action-primary:hover {
+                background: var(--pine-light);
+            }
+
+            .rules {
+                margin: 22px 0 0;
+                color: var(--muted);
+                font-size: 0.9rem;
+                line-height: 1.55;
+                text-align: center;
+            }
+
+            @media (max-width: 420px) {
+                body {
+                    padding: 16px 10px;
+                }
+
+                .game {
+                    border-radius: 18px;
+                }
+
+                .board {
+                    gap: 7px;
+                    padding: 7px;
+                }
+
+                .cell {
+                    padding: 8px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    scroll-behavior: auto !important;
+                    transition-duration: 0.01ms !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main class="game">
+            <a class="back-link" href="fromscratch.html">← Return</a>
+
+            <header class="heading">
+                <p class="eyebrow">A cozy holiday game</p>
+                <h1>Wreaths &amp; Skis</h1>
+                <p class="intro">Take turns placing wreaths and crossed skis. Line up three to win a round; the first to five rounds wins the game.</p>
+            </header>
+
+            <section class="scoreboard" aria-label="Scoreboard">
+                <div class="score"><span>Crossed skis</span><strong id="x-score">0</strong></div>
+                <div class="score"><span>Draws</span><strong id="draw-score">0</strong></div>
+                <div class="score"><span>Wreaths</span><strong id="o-score">0</strong></div>
+            </section>
+
+            <p class="turn-message" id="game-status" aria-live="polite">Crossed skis go first.</p>
+
+            <div class="board" role="group" aria-label="Holiday tic-tac-toe board">
+                <button class="cell" type="button" data-cell="0" aria-label="Top left, empty"></button>
+                <button class="cell" type="button" data-cell="1" aria-label="Top middle, empty"></button>
+                <button class="cell" type="button" data-cell="2" aria-label="Top right, empty"></button>
+                <button class="cell" type="button" data-cell="3" aria-label="Middle left, empty"></button>
+                <button class="cell" type="button" data-cell="4" aria-label="Center, empty"></button>
+                <button class="cell" type="button" data-cell="5" aria-label="Middle right, empty"></button>
+                <button class="cell" type="button" data-cell="6" aria-label="Bottom left, empty"></button>
+                <button class="cell" type="button" data-cell="7" aria-label="Bottom middle, empty"></button>
+                <button class="cell" type="button" data-cell="8" aria-label="Bottom right, empty"></button>
+            </div>
+
+            <div class="controls">
+                <button class="action action-primary" id="reset-game" type="button">Reset scores</button>
+            </div>
+            <p class="rules">Two players, one board, and a little holiday cheer. Line up three matching symbols to win each round.</p>
+        </main>
+
+        <script>
+            const cells = Array.from(document.querySelectorAll("[data-cell]"));
+            const statusMessage = document.getElementById("game-status");
+            const scoreElements = {
+                x: document.getElementById("x-score"),
+                o: document.getElementById("o-score"),
+                draws: document.getElementById("draw-score")
+            };
+            const winningLines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            const positions = [
+                "Top left", "Top middle", "Top right",
+                "Middle left", "Center", "Middle right",
+                "Bottom left", "Bottom middle", "Bottom right"
+            ];
+            const score = { x: 0, o: 0, draws: 0 };
+            let board = Array(9).fill(null);
+            let currentPlayer = "x";
+            let nextStarter = "x";
+            let roundOver = false;
+            let nextRoundTimer = null;
+
+            function symbolMarkup(player) {
+                if (player === "o") {
+                    return `
+                        <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+                            <circle cx="50" cy="50" r="31" fill="none" stroke="#1b6045" stroke-width="13"/>
+                            <circle cx="50" cy="50" r="31" fill="none" stroke="#397b50" stroke-width="4" stroke-dasharray="3 7"/>
+                            <g fill="#b72f40">
+                                <circle cx="35" cy="23" r="4"/><circle cx="68" cy="33" r="4"/>
+                                <circle cx="73" cy="63" r="4"/><circle cx="43" cy="78" r="4"/>
+                                <circle cx="23" cy="54" r="4"/>
+                            </g>
+                            <path d="M43 77 50 68 57 77 50 85Z" fill="#c33d49"/>
+                            <path d="M50 70c-11-9-17 1-7 7M50 70c11-9 17 1 7 7" fill="none" stroke="#c33d49" stroke-linecap="round" stroke-width="4"/>
+                        </svg>`;
+                }
+                return `
+                    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+                        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16 78 84M78 16 22 84" stroke="#855526" stroke-width="12"/>
+                            <path d="M22 16 78 84M78 16 22 84" stroke="#e1bd7b" stroke-width="6"/>
+                            <path d="M16 23q-4-10 7-11M84 23q4-10-7-11M16 77q-4 10 7 11M84 77q4 10-7 11" stroke="#855526" stroke-width="5"/>
+                            <path d="M44 44h12v12H44z" fill="#ad3444" stroke="#fff4d8" stroke-width="2"/>
+                        </g>
+                    </svg>`;
+            }
+
+            function playerName(player) {
+                return player === "x" ? "Crossed skis" : "Wreaths";
+            }
+
+            function updateBoard() {
+                cells.forEach((cell, index) => {
+                    const player = board[index];
+                    cell.innerHTML = player ? symbolMarkup(player) : "";
+                    cell.disabled = roundOver || Boolean(player);
+                    cell.setAttribute(
+                        "aria-label",
+                        `${positions[index]}, ${player ? playerName(player) : "empty"}`
+                    );
+                    cell.classList.toggle("winner", false);
+                });
+            }
+
+            function setWinner(line, player) {
+                roundOver = true;
+                score[player] += 1;
+                scoreElements[player].textContent = score[player];
+                if (score[player] >= 5) {
+                    const opponent = player === "x" ? "o" : "x";
+                    statusMessage.textContent =
+                        `${playerName(player)} win the game, ${score[player]} to ${score[opponent]}! Reset scores to play again.`;
+                } else {
+                    statusMessage.textContent = `${playerName(player)} win this round! Next round starts in 2 seconds.`;
+                }
+                updateBoard();
+                line.forEach(index => cells[index].classList.add("winner"));
+                if (score[player] < 5) {
+                    nextRoundTimer = window.setTimeout(startRound, 2000);
+                }
+            }
+
+            function play(index) {
+                if (roundOver || board[index]) return;
+
+                board[index] = currentPlayer;
+                const winningLine = winningLines.find(line =>
+                    line.every(position => board[position] === currentPlayer)
+                );
+
+                if (winningLine) {
+                    setWinner(winningLine, currentPlayer);
+                    return;
+                }
+
+                if (board.every(Boolean)) {
+                    roundOver = true;
+                    score.draws += 1;
+                    scoreElements.draws.textContent = score.draws;
+                    statusMessage.textContent = "It's a draw! Next round starts in 2 seconds.";
+                    updateBoard();
+                    nextRoundTimer = window.setTimeout(startRound, 2000);
+                    return;
+                }
+
+                currentPlayer = currentPlayer === "x" ? "o" : "x";
+                statusMessage.textContent = `${playerName(currentPlayer)}' turn.`;
+                updateBoard();
+            }
+
+            function startRound() {
+                window.clearTimeout(nextRoundTimer);
+                nextRoundTimer = null;
+                board = Array(9).fill(null);
+                currentPlayer = nextStarter;
+                nextStarter = nextStarter === "x" ? "o" : "x";
+                roundOver = false;
+                statusMessage.textContent = `${playerName(currentPlayer)} go first.`;
+                updateBoard();
+                cells[0].focus();
+            }
+
+            cells.forEach((cell, index) => {
+                cell.addEventListener("click", () => play(index));
+            });
+
+            document.getElementById("reset-game").addEventListener("click", () => {
+                score.x = 0;
+                score.o = 0;
+                score.draws = 0;
+                nextStarter = "x";
+                scoreElements.x.textContent = "0";
+                scoreElements.o.textContent = "0";
+                scoreElements.draws.textContent = "0";
+                startRound();
+            });
+
+            updateBoard();
+        </script>
+    </body>
+</html>
